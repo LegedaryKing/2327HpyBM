@@ -4,6 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Just for you</title>
 <script>
+// FINAL VIDEO — put this file beside index.html or change the filename here.
+const finalVideo = "chrima.mov"
+
 // FILM PHOTOS — one filename per panel, in display order.
 // Keep files next to index.html or use paths like "photos/beach.png".
 // Add, remove or reorder lines. Empty strings are skipped.
@@ -99,8 +102,6 @@ figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 footer{position:absolute;bottom:5%;color:#ffd8aa}
 #sound{position:fixed;right:14px;top:12px;font:14px monospace;padding:8px 14px;z-index:3}
 p{white-space:pre-wrap;text-align:left;margin:30px 8%;line-height:1.65}
-#end{text-align:center;padding:35px;z-index:1;background:radial-gradient(ellipse,#fffbee 35%,transparent 72%)}
-#end h1{font:clamp(54px,10vw,110px)/1.15 'Brush Script MT','Segoe Script','Apple Chancery',cursive;max-width:9em;animation:pop 1s}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.92)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -110,7 +111,6 @@ article{box-shadow:4px 7px #ac3856;outline-color:#e7869e}
 article:before{background-color:#ff92ab}
 article .max{display:block;margin:12px auto 0;width:min(65%,235px);height:min(29svh,240px);object-fit:contain}
 article .reaction{display:block;margin:20px auto 0}
-#end{background:none;text-shadow:1px 2px white}
 .note{width:min(82vw,640px);text-align:right;padding:48px 18px 32px}
 .note small{display:block;text-align:center}
 .note p{font-size:clamp(22px,3vw,28px);margin:28px 6%}
@@ -142,9 +142,6 @@ footer{font-size:11px;color:white;text-shadow:0 1px 4px black;bottom:3%}
     color: #ffdf8c;
     text-shadow: 0 5px #dd3e21, 0 0 32px #ff542e;
 }
-#end{padding:22px 0;width:100%}
-#end h1{margin:0 auto;font-size:clamp(38px,10vw,110px)}
-#end h1 span{display:block;margin-top:1.2em;font:italic 500 min(6vw,36px)/1.3 Georgia,serif;letter-spacing:0;white-space:nowrap}
 #replay{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));font:14px monospace;padding:8px 14px;z-index:10}
 #movie video{max-width:none;max-height:none;border-radius:0}
 #fire{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;pointer-events:none}
@@ -158,6 +155,9 @@ footer{font-size:11px;color:white;text-shadow:0 1px 4px black;bottom:3%}
 #skipFilm{position:absolute;top:12px;left:50%;transform:translateX(-50%);font:13px monospace;padding:8px;margin:6px 0}
 #strip figure{box-shadow:none;border-right:5px solid #181017}
 #strip.playing figure{border:0}
+#end{display:grid;justify-items:center;width:100%;padding:68px 0;z-index:1}
+#end video{width:min(94vw,1040px);max-width:94vw;max-height:calc(100svh - 140px);object-fit:contain;background:black;border-radius:16px;box-shadow:0 10px 36px #6c11363b}
+#end p{text-align:center}
 </style>
 <div id="decor" aria-hidden="true"></div>
 <button id="replay" type="button" onclick="location.reload()">replay</button>
@@ -504,8 +504,26 @@ function letter(){
  box.querySelector('h1').replaceWith(p);scrollTo(0,0)
 }
 function finish(){
- main.innerHTML='<section id="end"><h1>More to come soon...<span>Check back on December 25</span></h1></section>'
- scrollTo(0,0);burst(true)
+ music.pause()
+ clip.pause()
+ if(gain)gain.gain.value=0
+ sound.hidden=true
+ main.innerHTML='<section id="end"><video controls playsinline aria-label="Final video"></video><p hidden role="status">The video couldn’t load. Check the filename and try again.</p></section>'
+ const player=main.querySelector('video')
+ player.onerror=()=>{main.querySelector('p').hidden=false}
+ player.src=finalVideo
+ const audioCtx = new AudioContext()
+const source = audioCtx.createMediaElementSource(player)
+const amplifier = audioCtx.createGain()
+
+amplifier.gain.value = 2.0
+
+source.connect(amplifier)
+amplifier.connect(audioCtx.destination)
+audioCtx.resume()
+ player.play().catch(()=>{player.controls=true})
+ scrollTo(0,0)
+ burst(true)
 }
 function burst(flowers){
  const c=document.querySelector('canvas'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight
